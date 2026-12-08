@@ -1,0 +1,18 @@
+{
+  "name": "Cancha Control",
+  "short_name": "Cancha Control",
+  "description": "Agenda digital para reservas y gestión de canchas deportivas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#0f172a",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

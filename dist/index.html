@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="description" content="Agenda digital para reservar y administrar canchas deportivas." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>Cancha Control · Reservas deportivas</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Cancha Control">
+          <span class="brand-mark">CC</span>
+          <span>
+            <strong>Cancha Control</strong>
+            <small>Agenda del local</small>
+          </span>
+        </a>
+        <nav class="top-actions" aria-label="Navegación principal">
+          <button class="ghost-button active" id="publicNav">Reservar</button>
+          <button class="ghost-button" id="adminNav">Panel del local</button>
+          <button class="icon-button" id="installButton" hidden aria-label="Instalar aplicación">＋</button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="view active" id="publicView" aria-labelledby="publicTitle">
+          <div class="hero">
+            <div>
+              <p class="eyebrow">SAN MIGUEL · LIMA</p>
+              <h1 id="publicTitle">Reserva tu cancha sin llamar.</h1>
+              <p class="hero-copy">Consulta horarios reales, elige tu cancha y envía tu comprobante desde un solo lugar.</p>
+            </div>
+            <div class="hero-note">
+              <span class="live-dot"></span>
+              <span>Agenda actualizada</span>
+              <small>Validación manual de pagos</small>
+            </div>
+          </div>
+
+          <div class="filters-card">
+            <div class="field">
+              <label for="datePicker">Fecha</label>
+              <input type="date" id="datePicker" />
+            </div>
+            <div class="field">
+              <span class="field-label">Deporte</span>
+              <div class="segmented" role="group" aria-label="Filtrar por deporte">
+                <button class="segment active" data-sport="all">Todas</button>
+                <button class="segment" data-sport="futsal">Futsal</button>
+                <button class="segment" data-sport="voley">Vóley</button>
+              </div>
+            </div>
+            <div class="availability-summary">
+              <span class="summary-number" id="availableCount">0</span>
+              <span>horarios libres</span>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">DISPONIBILIDAD</p>
+              <h2>Elige una cancha y un horario</h2>
+            </div>
+            <span class="demo-chip">Demo con datos de prueba</span>
+          </div>
+          <div class="courts-grid" id="courtsGrid"></div>
+
+          <div class="public-help">
+            <div class="help-icon">i</div>
+            <div>
+              <strong>¿Cómo se confirma?</strong>
+              <p>Apartas el horario, subes tu captura de Yape y el encargado valida el pago. Recibirás la confirmación en tu cuenta.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="adminView" aria-labelledby="adminTitle">
+          <div class="admin-heading">
+            <div>
+              <p class="eyebrow">OPERACIÓN DEL LOCAL</p>
+              <h1 id="adminTitle">Agenda de hoy</h1>
+              <p class="muted" id="adminDateLabel"></p>
+            </div>
+            <div class="admin-actions">
+              <button class="secondary-button" id="enablePushButton">Activar alertas</button>
+              <button class="primary-button" id="manualBookingButton">＋ Reserva manual</button>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span class="metric-label">Reservas hoy</span>
+              <strong id="metricReservations">0</strong>
+              <small>web y manuales</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Pendientes</span>
+              <strong id="metricPending">0</strong>
+              <small>requieren validación</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Cobrado hoy</span>
+              <strong id="metricCollected">S/ 0</strong>
+              <small>Yape y efectivo</small>
+            </article>
+            <article class="metric-card accent-metric">
+              <span class="metric-label">En curso</span>
+              <strong id="metricInProgress">0</strong>
+              <small>turnos activos</small>
+            </article>
+          </div>
+
+          <div class="admin-grid">
+            <section class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">AGENDA</p>
+                  <h2>Turnos del día</h2>
+                </div>
+                <span class="panel-meta" id="agendaMeta"></span>
+              </div>
+              <div class="agenda-list" id="agendaList"></div>
+            </section>
+
+            <section class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">VALIDACIÓN</p>
+                  <h2>Comprobantes pendientes</h2>
+                </div>
+                <span class="pending-pill" id="pendingPill">0</span>
+              </div>
+              <div class="pending-list" id="pendingList"></div>
+            </section>
+          </div>
+
+          <section class="panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">CONTROL DE COBROS</p>
+                <h2>Movimientos recientes</h2>
+              </div>
+              <button class="text-button" id="resetDemoButton">Restablecer demo</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reserva</th>
+                    <th>Jugador</th>
+                    <th>Método</th>
+                    <th>Monto</th>
+                    <th>Registrado por</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="booking-dialog" id="bookingDialog">
+      <form method="dialog" id="bookingForm">
+        <button class="dialog-close" value="cancel" aria-label="Cerrar">×</button>
+        <p class="eyebrow">NUEVA RESERVA</p>
+        <h2 id="dialogTitle">Apartar horario</h2>
+        <p class="dialog-subtitle" id="dialogSummary"></p>
+        <div class="booking-details">
+          <div><span>Precio</span><strong id="dialogPrice"></strong></div>
+          <div><span>Adelanto sugerido</span><strong id="dialogAdvance"></strong></div>
+        </div>
+        <div class="field">
+          <label for="playerName">Nombre</label>
+          <input id="playerName" name="playerName" required placeholder="Tu nombre completo" />
+        </div>
+        <div class="field">
+          <label for="playerEmail">Correo</label>
+          <input id="playerEmail" name="playerEmail" type="email" required placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label for="paymentProof">Captura de Yape <span>(demo)</span></label>
+          <input id="paymentProof" name="paymentProof" type="file" accept="image/*" required />
+          <small class="field-hint">En la versión conectada se guardará en un espacio privado.</small>
+        </div>
+        <button class="primary-button full-button" value="default">Apartar y enviar comprobante</button>
+        <p class="privacy-note">Tus datos solo se usarán para gestionar esta reserva.</p>
+      </form>
+    </dialog>
+
+    <dialog class="booking-dialog" id="manualDialog">
+      <form method="dialog" id="manualForm">
+        <button class="dialog-close" value="cancel" aria-label="Cerrar">×</button>
+        <p class="eyebrow">PANEL DEL LOCAL</p>
+        <h2>Registrar reserva manual</h2>
+        <p class="dialog-subtitle">Úsalo para llamadas o reservas presenciales.</p>
+        <div class="field">
+          <label for="manualName">Nombre del jugador</label>
+          <input id="manualName" required placeholder="Nombre del contacto" />
+        </div>
+        <div class="field">
+          <label for="manualCourt">Cancha</label>
+          <select id="manualCourt"></select>
+        </div>
+        <div class="field">
+          <label for="manualStart">Inicio</label>
+          <select id="manualStart"></select>
+        </div>
+        <div class="field">
+          <label for="manualDate">Fecha</label>
+          <input type="date" id="manualDate" required />
+        </div>
+        <button class="primary-button full-button" value="default">Guardar reserva</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
